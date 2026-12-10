@@ -139,3 +139,7 @@ Contributions are welcome. Look for small, labeled issues to get started, and op
 ## License
 
 [Apache-2.0](LICENSE). This is Hassan Raza’s fork of [RepoWalk by Zaheer Ahmad and contributors](https://github.com/ZaheerAhmadDev/repowalk).
+
+## Project status
+
+See the [workflow and Kanban snapshot](docs/project-board.md) for work available on main, in review, and suggested next.
