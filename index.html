@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Map code locally, trace calls to their source and check what a test actually ran. Explore the Python checkout tutorial in Urdu and English."
+    />
+    <meta name="color-scheme" content="dark" />
+    <title>RepoWalk — Explore your codebase</title>
+    <link rel="icon" href="media/mark.svg" />
+    <link rel="stylesheet" href="css/walk.css" />
+    <script defer src="js/walk.js"></script>
+  </head>
+  <body>
+    <a href="#main" class="skip">Skip to content</a>
+    <header>
+      <div class="wrap bar">
+        <a class="logo" href="index.html"
+          ><img src="media/mark.svg" alt="" width="28" height="28" />RepoWalk</a
+        >
+        <nav>
+          <a href="index.html#workspace">Workspace</a
+          ><a href="tutorial.html">Tutorial</a
+          ><a
+            href="https://github.com/hassanraza-ai/repowalk/blob/main/docs/workspace-gallery.md"
+            >Docs</a
+          >
+        </nav>
+        <a class="git" href="https://github.com/hassanraza-ai/repowalk"
+          >GitHub ↗</a
+        >
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <section class="hero" id="about">
+        <div class="lead">
+          <div class="eyebrow"><i></i> Local code explorer</div>
+          <h1>Follow the code.<br /><em>See the impact.</em></h1>
+          <p>
+            Open a repository, follow a call to its source, and see what a
+            change touches. RepoWalk maps your code on your desktop, without an
+            API key.
+          </p>
+          <div class="actions">
+            <a href="#install" class="primary">Get started <span>↓</span></a
+            ><a href="tutorial.html" class="secondary"
+              >▷ &nbsp; Tutorial &nbsp; 8:15</a
+            >
+          </div>
+        </div>
+        <div
+          class="demo"
+          role="group"
+          aria-label="Interactive checkout dependency map"
+        >
+          <div class="panelbar">
+            <b>checkout-demo</b>
+            <div class="toggle">
+              <button aria-pressed="false">Before</button
+              ><button aria-pressed="true">After</button>
+            </div>
+          </div>
+          <div class="map">
+            <div class="legend">
+              <span>Used by</span><span>Focus</span><span>Uses</span>
+            </div>
+            <div class="nodes">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 600 300"
+                preserveAspectRatio="none"
+              >
+                <path class="link n0" d="M170 50 C220 50 220 150 270 150" />
+                <path class="link n1" d="M170 150 C220 150 220 150 270 150" />
+                <path class="link n2" d="M170 250 C220 250 220 150 270 150" />
+                <path class="link n3" d="M430 150 C480 150 480 50 530 50" />
+                <path class="link n4" d="M430 150 C480 150 480 150 530 150" />
+                <path
+                  class="link n5"
+                  d="M430 150 C480 150 480 250 530 250"
+                /></svg
+              ><button
+                class="node f0"
+                data-path="main.py · L8"
+                data-code="order = orders.checkout.checkout(basket, &quot;local&quot;)"
+                aria-pressed="false"
+              >
+                main.py</button
+              ><button
+                class="node f1"
+                data-path="api.py · L9"
+                data-code="order = checkout(items, zone)"
+                aria-pressed="false"
+              >
+                api.py</button
+              ><button
+                class="node f2"
+                data-path="test_checkout.py · L5"
+                data-code="result = checkout([(&quot;Notebook&quot;, 1, 350)], &quot;local&quot;)"
+                aria-pressed="false"
+              >
+                test_checkout.py</button
+              ><button
+                class="node f3"
+                data-path="orders/checkout.py · L10"
+                data-code="postage = shipping.quote.quote_shipping(items, zone)"
+                aria-pressed="true"
+              >
+                checkout.py</button
+              ><button
+                class="node f4"
+                data-path="orders/stock.py · L6"
+                data-code="if quantity &lt; 1:"
+                aria-pressed="false"
+              >
+                stock.py</button
+              ><button
+                class="node f5"
+                data-path="shipping/quote.py · L13"
+                data-code="postage += international_fee(zone)"
+                aria-pressed="false"
+              >
+                quote.py</button
+              ><button
+                class="node f6"
+                data-path="orders/receipt.py · L5"
+                data-code="return {&quot;items&quot;: items, &quot;postage&quot;: postage}"
+                aria-pressed="false"
+              >
+                receipt.py
+              </button>
+            </div>
+          </div>
+          <div class="evidence" aria-live="polite">
+            <strong>orders/checkout.py · L10</strong
+            ><code>postage = shipping.quote.quote_shipping(items, zone)</code>
+          </div>
+        </div>
+      </section>
+      <section id="workspace" class="block">
+        <div class="eyebrow">Inside the app</div>
+        <h2>One change, three views.</h2>
+        <div class="gallery">
+          <div class="choices">
+            <button
+              data-image="compare"
+              data-alt="RepoWalk architecture comparison of checkout before and after the patch"
+              aria-pressed="true"
+            >
+              <small>01</small><strong>Compare the patch</strong
+              ><span
+                >Spot the two new callers that appeared when the API and test
+                were added.</span
+              ></button
+            ><button
+              data-image="atlas"
+              data-alt="The Atlas view with three callers and three dependencies of checkout"
+              aria-pressed="false"
+            >
+              <small>02</small><strong>Trace a dependency</strong
+              ><span
+                >Follow checkout into shipping, stock, and receipts. Inspect how
+                each link was resolved.</span
+              ></button
+            ><button
+              data-image="after"
+              data-alt="Run inspector showing a hit on line 13 and a miss on line 10"
+              aria-pressed="false"
+            >
+              <small>03</small><strong>Check the test</strong
+              ><span
+                >Inspect the imported LCOV report. The fee ran, but the empty
+                basket still needs a test.</span
+              >
+            </button>
+          </div>
+          <a class="screen" href="media/compare.webp"
+            ><img
+              width="1600"
+              height="1000"
+              src="media/compare.webp"
+              alt="Checkout before and after the patch"
+            /><span>Open full size ↗</span></a
+          >
+        </div>
+      </section>
+      <section class="block feature">
+        <a href="tutorial.html"
+          ><img
+            loading="lazy"
+            width="1280"
+            height="720"
+            alt="Watch the checkout tutorial in Urdu and English"
+            src="media/cover.png"
+        /></a>
+        <div>
+          <div class="eyebrow">Urdu + English &nbsp; / &nbsp; 8:15</div>
+          <h2>A passing test missed a fee.</h2>
+          <p>
+            Reproduce the gap in Python. Follow the call, add the missing test
+            and check the result on line 13.
+          </p>
+          <a href="tutorial.html" class="primary">Watch the walkthrough →</a>
+        </div>
+      </section>
+      <section class="block" id="install">
+        <div class="eyebrow">Quick start</div>
+        <h2>Open your first map.</h2>
+        <p>
+          Use Git, <a href="https://rustup.rs/">Rust 1.95+</a> and a desktop
+          session. Swap <code>./fixtures/sample</code> for a path to your own
+          project.
+        </p>
+        <div class="snippet">
+          <pre><code>git clone https://github.com/hassanraza-ai/repowalk.git
+cd repowalk
+cargo run --release -p repowalk-gui -- ./fixtures/sample</code></pre>
+          <button type="button" class="copy">Copy</button>
+        </div>
+        <p>
+          <a href="https://github.com/hassanraza-ai/repowalk#quick-start"
+            >More examples ↗</a
+          >
+          &nbsp; · &nbsp; <a href="reference.html#cli">CLI reference</a>
+        </p>
+      </section>
+    </main>
+    <footer class="wrap bar">
+      <a class="logo" href="index.html"
+        ><img src="media/mark.svg" width="23" height="23" alt="" />RepoWalk</a
+      >
+      <a href="reference.html">Original guide</a><a href="v2.html">v2 tour</a
+      ><a href="https://github.com/hassanraza-ai/repowalk/issues">Issues ↗</a
+      ><a href="https://github.com/hassanraza-ai/repowalk">Source ↗</a>
+    </footer>
+  </body>
+</html>
