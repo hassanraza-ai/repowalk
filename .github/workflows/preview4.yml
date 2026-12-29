@@ -1,0 +1,90 @@
+---
+name: Complete the universal Preview 4 release
+on:
+  push:
+    branches: [publish/mac-preview-4]
+permissions:
+  contents: read
+  actions: read
+env:
+  TAG: desktop-v2.1.0-preview.4
+  REV: e89772e7d6c69b29f4ad1c34a3221e51e27ea6bf
+jobs:
+  select:
+    if: github.repository == 'hassanraza-ai/repowalk'
+    runs-on: ubuntu-latest
+    timeout-minutes: 34
+    outputs:
+      source: ${{ steps.find.outputs.source }}
+    steps:
+      - name: Require a verified build from one of the two pinned release jobs
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$api/commits/$TAG" --jq .sha)" = "$REV"
+          for attempt in {1..60}; do
+            running=0
+            for id in 52586085523 52559728720; do
+              case "$id" in
+                52586085523) revision=5f54969511ff9a4592a1869c2908f3370cda7fdd ;;
+                52559728720) revision=64ee4ecc85030b693b806b2f57b34e3a61d4dd6a ;;
+              esac
+              run=$(gh api "$api/actions/runs/$id")
+              jq -e --arg rev "$revision" '
+                .head_sha == $rev and .path == ".github/workflows/universal-mac.yml"
+                and .head_branch == "universal/desktop-v2.1.0-preview.4"
+                and .event == "push"' <<<"$run" >/dev/null
+              if [[ $(jq -r .conclusion <<<"$run") == success ]]; then
+                gh api "$api/actions/runs/$id/jobs" | jq -e '
+                  .jobs[] | select(.name == "universal" and .conclusion == "success")
+                  | .steps[] | select(.name == "Check the extracted application and command line"
+                  and .conclusion == "success")'
+                echo "source=$id" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+              if [[ $(jq -r .status <<<"$run") != completed ]]; then running=1; fi
+            done
+            test "$running" = 1
+            sleep 30
+          done
+          exit 1
+  attach:
+    needs: select
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          github-token: ${{ github.token }}
+          name: mac-universal
+          run-id: ${{ needs.select.outputs.source }}
+      - name: Verify both architectures in the archive and attach only the two missing files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          file=RepoWalk-macos-universal.tar.gz
+          test "$(sha256sum "$file")" = "$(cat "$file.sha256")"
+          python3 - <<'PY'
+          import plistlib, struct, tarfile
+          with tarfile.open("RepoWalk-macos-universal.tar.gz") as archive:
+              root = "RepoWalk-macos-universal/"
+              bundle = "RepoWalk.app/Contents/"
+              for name in ["repowalk", bundle + "MacOS/repowalk-gui"]:
+                  header = archive.extractfile(root + name).read(48)
+                  assert struct.unpack_from(">II", header) == (0xcafebabe, 2)
+                  assert {struct.unpack_from(">I", header, offset)[0] for offset in (8, 28)} == {0x1000007, 0x100000c}
+              info = plistlib.load(archive.extractfile(root + bundle + "Info.plist"))
+              assert info["CFBundleVersion"] == "2.1.0b4"
+              assert archive.getmember(root + "sample/main.rs").size > 0
+          PY
+          test "$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)" = "$REV"
+          gh api "repos/$GH_REPO/releases/tags/$TAG" | jq -e '
+            .id == 502626145 and .prerelease and (.assets | length == 4)'
+          gh release upload "$TAG" "$file" "$file.sha256"
