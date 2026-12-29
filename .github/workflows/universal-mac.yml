@@ -8,7 +8,7 @@ permissions:
 jobs:
   universal:
     if: github.ref == 'refs/heads/universal/desktop-v2.1.0-preview.4'
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 25
     permissions:
       actions: read
@@ -70,6 +70,7 @@ jobs:
           cd RepoWalk-macos-universal
           codesign --verify --deep --strict RepoWalk.app
           lipo RepoWalk.app/Contents/MacOS/repowalk-gui -verify_arch arm64 x86_64
+          test "$(./repowalk --version)" = "repowalk 2.1.0-preview.4"
           ./repowalk map sample
       - uses: actions/upload-artifact@v6
         with:
