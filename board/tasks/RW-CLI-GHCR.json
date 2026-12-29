@@ -1,1 +1,17 @@
-{"id":"RW-CLI-GHCR","title":"Package and publish the verified RepoWalk CLI to GitHub Container Registry","assignee":"Codex","status":"in_progress","phase":"release","artifacts":[]}
+{
+  "id": "RW-CLI-GHCR",
+  "title": "Package and publish the verified RepoWalk CLI to GitHub Container Registry",
+  "assignee": "Codex",
+  "status": "done",
+  "phase": "release",
+  "artifacts": [
+    "packaging/cli/Dockerfile",
+    "packaging/cli/build.sh",
+    ".github/workflows/cli-container.yml",
+    "docs/cli-container.md",
+    "skills/repowalk/repowalk-cli-container/SKILL.md",
+    "https://github.com/users/hassanraza-ai/packages/container/package/repowalk-cli"
+  ],
+  "skill": "skills/sdlc/sdlc-release/SKILL.md",
+  "verification": "bash packaging/cli/build.sh verified the CLI offline. GitHub Actions 52527428981 published and pulled both tags. Anonymous docker pull of latest matched the registry digest and mapped both sample entry points."
+}
