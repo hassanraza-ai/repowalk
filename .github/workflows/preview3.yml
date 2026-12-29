@@ -1,0 +1,57 @@
+name: Complete preview 3 Mac download
+on:
+  push:
+    branches: [publish/mac-preview-3]
+permissions:
+  actions: read
+  contents: read
+env:
+  RUN_ID: '52492384607'
+  TAG: desktop-v2.1.0-preview.3
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - name: Require the known workflow and its successful universal package checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run="repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID"
+          test "$(gh api "$run" --jq .head_sha)" = c340e512a9dec002d287bbbe0162acd28d35a23a
+          for i in {1..65}; do
+            jobs=$(gh api "$run/jobs")
+            if jq -e '.jobs[] | select(.name=="universal" and .conclusion=="success")' <<<"$jobs" >/dev/null; then
+              exit 0
+            fi
+            if jq -e '.jobs[] | select(.name!="attach" and .status=="completed" and .conclusion!="success")' <<<"$jobs" >/dev/null; then
+              exit 1
+            fi
+            sleep 60
+          done
+          exit 1
+  upload:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          name: mac-universal
+          github-token: ${{ github.token }}
+          run-id: ${{ env.RUN_ID }}
+      - name: Check and publish only the verified Mac files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          test "$(gh api "repos/$GH_REPO/commits/$TAG" --jq '.sha')" = e1336f2d61bf4ef01f426819a95bed58ec4748ef
+          test "$(gh release view "$TAG" --json isPrerelease --jq .isPrerelease)" = true
+          file=RepoWalk-macos-universal.tar.gz
+          test "$(sha256sum "$file")" = "$(cat "$file.sha256")"
+          tar -tzf "$file" | grep -Fx 'RepoWalk-macos-universal/RepoWalk.app/Contents/MacOS/repowalk-gui'
+          gh release upload "$TAG" "$file" "$file.sha256"
+          gh release view "$TAG" --json body --jq .body | sed 's/^The universal macOS download.*/macOS 12+ (Apple silicon and Intel) — Extract `RepoWalk-macos-universal.tar.gz` and open `RepoWalk.app`./' > notes.md
+          gh release edit "$TAG" --notes-file notes.md
