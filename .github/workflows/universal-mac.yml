@@ -8,7 +8,7 @@ permissions:
 jobs:
   universal:
     if: github.ref == 'refs/heads/universal/desktop-v2.1.0-preview.4'
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 25
     permissions:
       actions: read
